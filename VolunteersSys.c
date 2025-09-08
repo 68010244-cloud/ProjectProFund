@@ -4,16 +4,16 @@
 
 #define MAX_RECORDS 100
 #define MAX_LEN 100
-#define FILE_CSV "volunteers.csv"
+#define CSV_FILE "volunteers_data.csv"
 
 typedef struct{
     char name[MAX_LEN];
     char activity[MAX_LEN];
     char date[MAX_LEN];
     int hours;
-} Volunteer;
+} INFO;
 
-Volunteer records[MAX_RECORDS];
+INFO records[MAX_RECORDS];
 int record_count = 0;
 
 /*NeedFunction
@@ -26,5 +26,25 @@ void delete_csv()
 void display_menu()
 */
 
+void load_csv() {
+    FILE *f = fopen(CSV_FILE, "r");
+    if ( f == NULL) {
+        printf("No existing data found.\n");
+        return;
+    }
+    char line[MAX_LEN];
+    while (fgets(line , sizeof(line) , f)){
+        INFO rec ;
+        sscanf(line, "%[^,],%[^,],%[^,],%d",
+             rec.name, rec.activity, rec.date, &rec.hours);
+        records[record_count++] = rec;
+        //printf("INFO: %s \n", line); //ctr+alt+n
+    }
+    fclose(f);
+}
 
+int main() {
+    load_csv();
+    return 0;
+}
 
