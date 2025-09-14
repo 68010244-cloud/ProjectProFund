@@ -33,15 +33,31 @@ void load_csv() {
         return;
     }
     char line[MAX_LEN];
-    while (fgets(line , sizeof(line) , f)){
+    while (fgets(line , sizeof(line) , f)) {
         INFO rec ;
         sscanf(line, "%[^,],%[^,],%[^,],%d",
              rec.name, rec.activity, rec.date, &rec.hours);
         records[record_count++] = rec;
-        //printf("INFO: %s \n", line); //ctr+alt+n
+        /*printf("INFO: %s \n", line); //ctr+alt+n
+        printf("Total records loaded: %d\n", record_count); */ // Num of records
     }
     fclose(f);
 }
+
+void save_csv() {
+    FILE *f = fopen(CSV_FILE, "w");
+    if (f == NULL) {
+        perror("Failed to open file");
+        return;
+    }
+    for (int i = 0; i < record_count; i++) {
+        INFO rec = records[i];
+        fprintf(f, "%s,%s,%s,%d\n", 
+            rec.name, rec.activity, rec.date, rec.hours);
+    }
+    fclose(f);
+}
+
 
 int main() {
     load_csv();
