@@ -41,6 +41,7 @@ void load_csv() {
     fclose(f);
 }
 
+
 void save_csv() {
     FILE *f = fopen(CSV_FILE, "w");
     if (f == NULL) {
@@ -56,15 +57,16 @@ void save_csv() {
 }
 
 //void add_csv()
+//มีข้อผิดพลาดเรื่องวันที่ ถ้าเกินเวลาปัจจุบันบันทึกได้
 void add_csv() {
     INFO rec;
-    printf("Enter Name: \n");
+    printf("Enter Name: ");
     scanf(" %[^\n]", rec.name);
-    printf("Enter Activity: \n");
+    printf("Enter Activity: ");
     scanf(" %[^\n]", rec.activity);
-    printf("Enter Date (YYYY-MM-DD): \n");
+    printf("Enter Date (YYYY-MM-DD): ");
     scanf(" %[^\n]", rec.date);
-    printf("Enter Hours: \n");
+    printf("Enter Hours: ");
     scanf("%d", &rec.hours);
     while (getchar() != '\n');
 
@@ -79,6 +81,11 @@ void add_csv() {
 
 
 //void search_csv()
+/*ข้อผิดพลาดเยอะ
+- เสิร์ชชื่อถ้าเป็นตัวใหญ่ตัวเล็กจะไม่เจอและถ้าใส่แค่บางส่วนก็จะไม่เจอ
+- ถ้ามีชื่อซ้ำกันจะเจอแค่ชื่อแรก
+- เสิร์ชได้แต่ชื่อยังทำให้เสิร์ชกิจกรรมไม่ได้ อยากให้เสริชได้ทั้งชื่อและกิจกรรมขึ้นทุกอัน
+*/
 void search_csv() {
     char name[MAX_LEN];
     printf("Enter Name to search: ");
@@ -95,6 +102,7 @@ void search_csv() {
 }
 
 //void update_csv()
+// ถ้าเป็นชื่อเดียวกันจะเซฟทับไปเลยไม่เก็บข้อมูลเก่าไว้ ไม่บวกชั่วโมงเพิ่ม
 void update_csv() {
     char name[MAX_LEN];
     printf("Enter Name to update: ");
@@ -117,6 +125,7 @@ void update_csv() {
 }
 
 //void delete_csv()
+//มีข้อผิดพลาดถ้ามีชื่อซ้ำกันจะลบแค่ชื่อแรก เขียนตัวเล็กตัวใหญ่ไม่ได้
 void delete_csv() {
     char name[MAX_LEN];
     printf("Enter Name to delete: ");
@@ -167,12 +176,15 @@ void display_menu() {
                 delete_csv();
                 break;
             case 6:
+                //unit_test();ยังไม่เสร็จ เลือกทำ 2 ฟังก์ชันก่อน
+                break;
+            case 7:
                 printf("Exit\n");
                 break;
             default:
                 printf("Invalid choice. Please try again.\n");
         }
-    } while (choice != 6);
+    } while (choice != 7);
 }
 
 
