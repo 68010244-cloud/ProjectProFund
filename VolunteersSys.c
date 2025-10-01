@@ -154,7 +154,8 @@ void display_menu() {
         printf("3.Save file\n");
         printf("4.Update Record\n");
         printf("5.Delete Record\n");
-        printf("6.Exit\n");
+        printf("6.Unit Test (incomplete)\n");
+        printf("7.Exit\n");
         printf("Enter your choice: ");
         scanf("%d", &choice);
         while (getchar() != '\n'); 
