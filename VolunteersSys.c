@@ -7,6 +7,10 @@
 #include <assert.h>
 #include <errno.h>
 
+#ifdef _WIN32
+#define strcasecmp _stricmp
+#endif
+
 #define MAX_RECORDS 200
 #define MAX_LEN 256
 #define VOL_FILE "volunteers_data.csv"
@@ -14,8 +18,6 @@
 #define TEST_VOL_FILE "unit_test_volunteers.csv"
 #define E2E_VOL_FILE "e2e_volunteers.csv"
 #define E2E_ACT_FILE "e2e_activities.csv"
-
-
 
 typedef struct {
     char id[7];
@@ -56,14 +58,11 @@ bool is_blank(const char *s) {
 
 void normalize_str(char *s) {
     trim_newline(s);
-
     char *start = s;
     while (isspace((unsigned char)*start)) start++;
     char *end = s + strlen(s) - 1;
     while (end > start && isspace((unsigned char)*end)) *end-- = '\0';
-
     if (start != s) memmove(s, start, strlen(start) + 1);
-
 
     char *dst = s, *src = s;
     int space_flag = 0;
@@ -78,55 +77,39 @@ void normalize_str(char *s) {
         src++;
     }
     *dst = '\0';
-
-
     to_lower(s);
 }
 
-
 bool str_case_contains_fuzzy(const char *src, const char *kw) {
     char s1[MAX_LEN], s2[MAX_LEN];
-    strncpy(s1, src, MAX_LEN - 1);
-    strncpy(s2, kw, MAX_LEN - 1);
-    s1[MAX_LEN-1] = '\0';
-    s2[MAX_LEN-1] = '\0';
-
+    strncpy(s1, src, MAX_LEN-1); s1[MAX_LEN-1] = '\0';
+    strncpy(s2, kw,  MAX_LEN-1); s2[MAX_LEN-1] = '\0';
     normalize_str(s1);
     normalize_str(s2);
-
     return strstr(s1, s2) != NULL;
 }
-
 
 void normalize_id_digits(char *s) {
     char *dst = s, *src = s;
     while (*src) {
         if (isdigit((unsigned char)*src)) {
-            *dst++ = *src;  
+            *dst++ = *src;
         }
         src++;
     }
     *dst = '\0';
 }
 
-
 bool id_contains_flexible(const char *src_id, const char *kw) {
     char a[MAX_LEN], b[MAX_LEN];
-    strncpy(a, src_id, MAX_LEN - 1); a[MAX_LEN-1] = '\0';
-    strncpy(b, kw,     MAX_LEN - 1); b[MAX_LEN-1]  = '\0';
-
-    trim_newline(a);
-    trim_newline(b);
-
+    strncpy(a, src_id, MAX_LEN-1); a[MAX_LEN-1] = '\0';
+    strncpy(b, kw,     MAX_LEN-1); b[MAX_LEN-1] = '\0';
+    trim_newline(a); trim_newline(b);
     normalize_id_digits(a);
     normalize_id_digits(b);
-
     if (b[0] == '\0') return false;
-
     return strstr(a, b) != NULL;
 }
-
-
 
 bool is_valid_name(const char *s) {
     for (int i = 0; s[i]; i++) {
@@ -134,9 +117,8 @@ bool is_valid_name(const char *s) {
             return false;
         }
     }
-    return strlen(s) > 0; 
+    return strlen(s) > 0;
 }
-
 
 bool id_exists(const char *id) {
     for (int i = 0; i < record_count; i++) {
@@ -239,19 +221,16 @@ int ask_selection_strict(const char *prompt, int min, int max) {
 void load_volunteers() {
     FILE *f = fopen(VOL_FILE, "r");
     if (!f) {
-        printf("Volunteer_data.csv not found. Starting new.\n");
+        perror("load_volunteers fopen");
         return;
     }
     char line[512];
     while (fgets(line, sizeof(line), f)) {
         INFO rec;
-        if (sscanf(line, "%6[^,],%[^,],%[^,],%[^,],%d",
+        if (sscanf(line, "%6[^,],%255[^,],%255[^,],%255[^,],%d",
                    rec.id, rec.name, rec.activity, rec.date, &rec.hours) == 5) {
             if (record_count < MAX_RECORDS) {
                 records[record_count++] = rec;
-            }   else {
-                printf("Max records reached. Some records may not be loaded.\n");
-                break;
             }
         }
     }
@@ -261,7 +240,7 @@ void load_volunteers() {
 void save_volunteers() {
     FILE *f = fopen(VOL_FILE, "w");
     if (!f) {
-        printf("Failed to open Volunteer_data.csv\n");
+        perror("save_volunteers fopen");
         return;
     }
     for (int i = 0; i < record_count; i++) {
@@ -275,18 +254,15 @@ void save_volunteers() {
 void load_activities() {
     FILE *f = fopen(ACT_FILE, "r");
     if (!f) {
-        printf("ActivityList.csv not found.\n");
+        perror("load_activities fopen");
         return;
     }
     char line[512];
     while (fgets(line, sizeof(line), f)) {
         ACTIVITY a;
-        if (sscanf(line, "%[^,],%[^,],%d", a.activity, a.date, &a.hours) == 3) {
+        if (sscanf(line, "%255[^,],%255[^,],%d", a.activity, a.date, &a.hours) == 3) {
             if (activity_count < MAX_RECORDS) {
                 activities[activity_count++] = a;
-            } else {
-                printf("Max activities reached. Some activities may not be loaded.\n");
-                break;
             }
         }
     }
@@ -1211,9 +1187,9 @@ void display_menu() {
         printf("2. Search Record\n");
         printf("3. Update Record\n");
         printf("4. Delete Record\n");
-        printf("5. Exit\n");
-        printf("6. Run Unit Tests\n");
-        printf("7. Run E2E Test\n");
+        printf("5. Run Unit Tests\n");
+        printf("6. Run E2E Test\n");
+        printf("7. Exit\n");
         printf("Choice: ");
 
         if (!fgets(line, sizeof(line), stdin)) break;
@@ -1236,17 +1212,17 @@ void display_menu() {
                 delete_csv(); 
                 break;
             case 5: 
-                printf("Goodbye!\n"); 
-                break;
-            case 6: 
                 run_unit_tests(); 
                 break;
-            case 7: 
+            case 6: 
                 run_e2e_tests(); 
+                break;
+            case 7: 
+                printf("Goodbye!\n"); 
                 break;
             default: printf("Invalid choice.\n");
         }
-    } while (choice != 5);
+    } while (choice != 7);
 }
 
 // -------------------- Main --------------------
