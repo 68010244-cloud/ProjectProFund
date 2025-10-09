@@ -1,7 +1,7 @@
 # ProjectProFund
 # How to compile and Run
 
-Copy and paste the commands below into your terminal 
+Copy and paste the commands below into VolunteersSys.c terminal 
 
 cd "C:\Users\Acer\Documents\GitHub\ProjectProFund"
 
